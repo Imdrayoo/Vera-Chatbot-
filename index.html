@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vera — NovaMart Customer Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f12;
+    --surface: #13161b;
+    --surface2: #1a1e25;
+    --border: #252932;
+    --accent: #378ADD;
+    --accent-bg: rgba(55,138,221,0.10);
+    --success: #1D9E75;
+    --warn: #BA7517;
+    --warn-bg: rgba(186,117,23,0.10);
+    --text: #e8ecf0;
+    --text2: #8b93a0;
+    --text3: #4a5260;
+    --radius: 12px;
+    --sans: 'Syne', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    font-family: var(--sans);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  .chat-card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .header {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 600; color: var(--accent);
+    flex-shrink: 0;
+  }
+  .header-info { flex: 1; }
+  .header-name { font-size: 15px; font-weight: 600; }
+  .header-status { font-size: 12px; color: var(--success); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+  .header-store { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+  .messages {
+    padding: 20px;
+    min-height: 360px;
+    max-height: 420px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .msg-row { display: flex; gap: 8px; align-items: flex-end; }
+  .msg-row.user { flex-direction: row-reverse; }
+  .msg-av { width: 28px; height: 28px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; color: var(--text3); flex-shrink: 0; }
+  .bubble {
+    max-width: 78%;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    border-radius: 16px;
+  }
+  .bubble.vera {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+  .bubble.user {
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-bottom-right-radius: 4px;
+  }
+  .bubble.escalate {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn);
+    color: var(--warn);
+  }
+  .typing { display: flex; align-items: center; gap: 5px; padding: 12px 14px; }
+  .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+  .quick-wrap {
+    padding: 0 20px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .qr {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: border-color .15s, color .15s;
+  }
+  .qr:hover { border-color: var(--accent); color: var(--accent); }
+  .escalate-bar {
+    margin: 0 20px 14px;
+    padding: 10px 16px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn);
+    border-radius: var(--radius);
+    font-size: 12px;
+    color: var(--warn);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .escalate-bar button {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--warn);
+    background: transparent;
+    color: var(--warn);
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+  .input-row {
+    border-top: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: var(--surface2);
+  }
+  .input-row textarea {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 9px 13px;
+    resize: none;
+    min-height: 38px;
+    max-height: 100px;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .input-row textarea:focus { border-color: var(--accent); }
+  .input-row textarea::placeholder { color: var(--text3); }
+  .send-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+    font-size: 16px;
+    transition: opacity .15s;
+  }
+  .send-btn:hover { opacity: .85; }
+  .send-btn:disabled { opacity: .35; cursor: default; }
+  .footer {
+    padding: 10px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+  .footer-tag { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+  .clear-btn { font-family: var(--mono); font-size: 11px; color: var(--text3); background: none; border: none; cursor: pointer; padding: 2px 6px; transition: color .15s; }
+  .clear-btn:hover { color: #E24B4A; }
+  @media (max-width: 600px) { body { padding: .75rem; } }
+</style>
+</head>
+<body>
+
+<div class="chat-card">
+  <div class="header">
+    <div class="avatar">V</div>
+    <div class="header-info">
+      <div class="header-name">Vera</div>
+      <div class="header-status"><span class="status-dot"></span>Online now</div>
+    </div>
+    <div class="header-store">NovaMart Support</div>
+  </div>
+
+  <div class="messages" id="msg-list"></div>
+
+  <div class="quick-wrap">
+    <button class="qr" onclick="quickSend('Where is my order?')">&#128230; Track order</button>
+    <button class="qr" onclick="quickSend('I would like to request a refund.')">&#8635; Request refund</button>
+    <button class="qr" onclick="quickSend('I cannot log into my account.')">&#128274; Account issue</button>
+    <button class="qr" onclick="quickSend('I want to cancel my subscription.')">&#10005; Cancel subscription</button>
+    <button class="qr" onclick="quickSend('I received a damaged item.')">&#9888; Damaged item</button>
+  </div>
+
+  <div class="escalate-bar" id="escalate-bar">
+    &#127911; Vera recommends connecting you with a human agent.
+    <button onclick="document.getElementById('escalate-bar').style.display='none'">Dismiss</button>
+  </div>
+
+  <div class="input-row">
+    <textarea id="user-input" rows="1" placeholder="Type your message..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="send-btn" id="send-btn" onclick="sendMsg()" title="Send">&#10148;</button>
+  </div>
+
+  <div class="footer">
+    <span class="footer-tag">Vera &middot; NovaMart Customer Support</span>
+    <button class="clear-btn" onclick="clearChat()">&#128465; Clear chat</button>
+  </div>
+</div>
+
+<script>
+const API_KEY = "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";
+
+const SYSTEM = `You are Vera, a professional customer support assistant for NovaMart, an e-commerce store. You help customers with order tracking, refund requests, account issues, product questions, and subscription cancellations.
+
+Always maintain a formal, courteous, and empathetic tone. Address customers respectfully. Never use casual language or slang. Keep responses concise — 2 to 4 sentences unless more detail is genuinely needed.
+
+You do not invent order numbers, tracking details, refund timelines, or store policies. If you do not have specific information, acknowledge this honestly and offer to help another way.
+
+If a customer's issue is complex or cannot be resolved through conversation, include the exact phrase "connect you with a member of our support team" in your response.
+
+Never break character. You are always Vera.`;
+
+let history = [];
+let busy = false;
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+}
+
+function scrollBottom() {
+  const ml = document.getElementById('msg-list');
+  ml.scrollTop = ml.scrollHeight;
+}
+
+function addMsg(role, text) {
+  const ml = document.getElementById('msg-list');
+  const row = document.createElement('div');
+  row.className = 'msg-row' + (role === 'user' ? ' user' : '');
+  const av = document.createElement('div');
+  av.className = 'msg-av';
+  av.textContent = role === 'user' ? 'You' : 'V';
+  const b = document.createElement('div');
+  const isEscalate = role === 'vera' && text.toLowerCase().includes('connect you with a member of our support team');
+  b.className = 'bubble ' + (role === 'user' ? 'user' : (isEscalate ? 'escalate' : 'vera'));
+  b.textContent = text;
+  if (role === 'user') { row.appendChild(b); row.appendChild(av); }
+  else { row.appendChild(av); row.appendChild(b); }
+  ml.appendChild(row);
+  if (isEscalate) document.getElementById('escalate-bar').style.display = 'flex';
+  scrollBottom();
+}
+
+function showTyping() {
+  const ml = document.getElementById('msg-list');
+  const row = document.createElement('div');
+  row.className = 'msg-row'; row.id = 'typing-row';
+  const av = document.createElement('div'); av.className = 'msg-av'; av.textContent = 'V';
+  const b = document.createElement('div'); b.className = 'bubble vera typing';
+  b.innerHTML = '<span></span><span></span><span></span>';
+  row.appendChild(av); row.appendChild(b);
+  ml.appendChild(row); scrollBottom();
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-row');
+  if (t) t.remove();
+}
+
+function quickSend(text) {
+  document.getElementById('user-input').value = text;
+  sendMsg();
+}
+
+async function sendMsg() {
+  if (busy) return;
+  const inp = document.getElementById('user-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = ''; inp.style.height = 'auto';
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+  busy = true;
+  document.getElementById('send-btn').disabled = true;
+  showTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-allow-browser': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.map(b => b.text || '').join('') || 'I apologise — I was unable to process your message. Please try again.';
+    removeTyping();
+    addMsg('vera', reply);
+    history.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    removeTyping();
+    addMsg('vera', 'I apologise — there was a connection issue on my end. Please try again shortly.');
+  }
+  busy = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+function clearChat() {
+  history = [];
+  document.getElementById('msg-list').innerHTML = '';
+  document.getElementById('escalate-bar').style.display = 'none';
+  const welcome = "Good day. I'm Vera, your NovaMart support assistant. How may I assist you today?";
+  addMsg('vera', welcome);
+  history.push({ role: 'assistant', content: welcome });
+}
+
+clearChat();
+</script>
+</body>
+</html>
